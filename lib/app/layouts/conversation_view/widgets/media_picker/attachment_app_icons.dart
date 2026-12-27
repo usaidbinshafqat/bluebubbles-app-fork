@@ -5,7 +5,6 @@ enum AttachmentApp {
   camera(Icons.photo_camera_rounded, Color(0xFF6E6E73)),
   video(Icons.videocam_rounded, Color(0xFFFF453A)),
   photos(Icons.photo_library_rounded, Color(0xFF34AADC)),
-  gallery(Icons.photo_album_rounded, Color(0xFF5856D6)),
   stickers(Icons.sticky_note_2_rounded, Color(0xFF7D7AFF)),
   genmoji(Icons.add_reaction_rounded, Color(0xFFFF2D55)),
   location(Icons.near_me_rounded, Color(0xFF30B0C7)),

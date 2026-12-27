@@ -5,7 +5,7 @@ import 'package:bluebubbles/helpers/ui/recent_emojis.dart';
 import 'package:audio_waveforms/audio_waveforms.dart';
 import 'package:bluebubbles/app/components/custom_text_editing_controllers.dart';
 import 'package:bluebubbles/app/layouts/conversation_view/widgets/message/interactive/open_pigeon_view.dart';
-import 'package:bluebubbles/app/layouts/conversation_view/widgets/media_picker/text_field_attachment_picker.dart';
+import 'package:bluebubbles/app/layouts/conversation_view/widgets/media_picker/attachment_photo_card.dart';
 import 'package:bluebubbles/app/layouts/conversation_view/widgets/message/send_animation.dart';
 import 'package:bluebubbles/app/layouts/conversation_view/widgets/text_field/conversation_text_field_local_controller.dart';
 import 'package:bluebubbles/app/layouts/conversation_view/widgets/text_field/helpers/text_field_match_helper.dart';
@@ -54,6 +54,8 @@ class ConversationTextFieldState extends CustomState<ConversationTextField, void
   String get chatGuid => chat.guid;
 
   bool get showAttachmentPicker => controller.showAttachmentPicker.value;
+
+  bool get showCard => showAttachmentPicker && AttachmentPanel.isCard(controller);
 
   @override
   void initState() {
@@ -490,7 +492,9 @@ class ConversationTextFieldState extends CustomState<ConversationTextField, void
                 return Obx(() => AnimatedSize(
                       duration: const Duration(milliseconds: 250),
                       curve: Curves.easeIn,
-                      alignment: Alignment.bottomCenter,
+                      // The photo card comes up from below the screen, and reaches behind the gesture bar
+                      alignment: showCard ? Alignment.topCenter : Alignment.bottomCenter,
+                      clipBehavior: showCard ? Clip.none : Clip.hardEdge,
                       child: controller.showGamePicker.value
                           ? OpenPigeonKeyboard(controller: controller)
                           : controller.showTextFormattingPanel.value
@@ -504,8 +508,9 @@ class ConversationTextFieldState extends CustomState<ConversationTextField, void
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
                                     const SizedBox(height: 8),
-                                    AttachmentPicker(
+                                    AttachmentPanel(
                                       controller: controller,
+                                      onClose: () => controller.showAttachmentPicker.value = false,
                                     ),
                                   ],
                                 ),

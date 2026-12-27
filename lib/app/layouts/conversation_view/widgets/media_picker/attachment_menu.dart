@@ -31,7 +31,6 @@ Future<void> showAttachmentMenu(
     (AttachmentApp.camera, "Camera", () => AttachmentActions.openCamera(controller)),
     (AttachmentApp.video, "Video", () => AttachmentActions.openCamera(controller, video: true)),
     (AttachmentApp.photos, "Photos", picker),
-    (AttachmentApp.gallery, "Gallery", () => AttachmentActions.pickFromGallery(controller)),
     if (server.supportsStickers) (AttachmentApp.stickers, "Stickers", () => picker(stickers: true)),
     if (server.supportsGenmoji) (AttachmentApp.genmoji, "Genmoji", () => picker(genmoji: true)),
     (AttachmentApp.location, "Location", () => AttachmentActions.shareLocation(controller)),

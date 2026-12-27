@@ -9,7 +9,7 @@ import 'package:bluebubbles/app/components/custom_text_editing_controllers.dart'
 import 'package:bluebubbles/app/layouts/conversation_view/dialogs/custom_mention_dialog.dart';
 import 'package:bluebubbles/app/layouts/conversation_view/widgets/media_picker/attachment_menu.dart';
 import 'package:bluebubbles/app/layouts/conversation_view/widgets/media_picker/desktop_attachment_menu.dart';
-import 'package:bluebubbles/app/layouts/conversation_view/widgets/media_picker/text_field_attachment_picker.dart';
+import 'package:bluebubbles/app/layouts/conversation_view/widgets/media_picker/attachment_photo_card.dart';
 import 'package:bluebubbles/app/layouts/conversation_view/widgets/text_field/formatting_bar.dart';
 import 'package:bluebubbles/app/layouts/conversation_view/widgets/text_field/picked_attachments_holder.dart';
 import 'package:bluebubbles/app/layouts/conversation_view/widgets/text_field/reply_holder.dart';
@@ -560,6 +560,7 @@ class TextFieldComponentState extends State<TextFieldComponent> {
       textInput = focusWidget;
     }
     if (!showIcons) return textInput;
+    final showCard = _showAttachmentPickerLocal && CurrentSkin.iOS;
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -612,9 +613,16 @@ class TextFieldComponentState extends State<TextFieldComponent> {
         AnimatedSize(
           duration: const Duration(milliseconds: 250),
           curve: Curves.easeIn,
-          alignment: Alignment.bottomCenter,
+          alignment: showCard ? Alignment.topCenter : Alignment.bottomCenter,
+          clipBehavior: showCard ? Clip.none : Clip.hardEdge,
           child: _showAttachmentPickerLocal
-              ? AttachmentPicker(controller: controller!)
+              ? Padding(
+                  padding: EdgeInsets.only(top: CurrentSkin.iOS ? 8 : 0),
+                  child: AttachmentPanel(
+                    controller: controller!,
+                    onClose: () => setState(() => _showAttachmentPickerLocal = false),
+                  ),
+                )
               : SizedBox(width: NavigationSvc.width(context)),
         ),
       ],

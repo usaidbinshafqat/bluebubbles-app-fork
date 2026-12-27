@@ -78,26 +78,22 @@ class AttachmentActions {
     final file = video
         ? await ImagePicker().pickVideo(source: ImageSource.camera)
         : await ImagePicker().pickImage(source: ImageSource.camera);
-    if (file != null) await _addPicked(controller, file);
+    if (file != null) await addPath(controller, file.path);
   }
 
   static Future<void> pickFromGallery(ConversationViewController controller) async {
     for (final file in await ImagePicker().pickMultiImage()) {
-      if (await file.length() > _maxFileBytes) {
-        _tooLarge();
-      } else {
-        await _addPicked(controller, file);
-      }
+      await addPath(controller, file.path);
     }
   }
 
-  static Future<void> _addPicked(ConversationViewController controller, XFile file) async =>
-      controller.pickedAttachments.add(PlatformFile(
-        path: file.path,
-        name: file.path.split('/').last,
-        size: await file.length(),
-        bytes: null, // Read when sending
-      ));
+  /// Adds the file at [path] to the draft, unless it's in it or too large. Only the path is kept, and read at send.
+  static Future<void> addPath(ConversationViewController controller, String path) async {
+    final size = await File(path).length();
+    if (size > _maxFileBytes) return _tooLarge();
+    if (controller.pickedAttachments.any((e) => e.path == path)) return;
+    controller.pickedAttachments.add(PlatformFile(path: path, name: path.split('/').last, size: size, bytes: null));
+  }
 
   /// [context] anchors anything that pops up, like the Genmoji popover.
   static Future<void> run(TextFieldButton button, BuildContext context, ConversationViewController controller) async =>

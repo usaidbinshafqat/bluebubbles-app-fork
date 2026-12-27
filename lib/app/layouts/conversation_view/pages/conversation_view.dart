@@ -1,4 +1,5 @@
 import 'package:bluebubbles/app/components/wallpaper/wallpaper.dart';
+import 'package:bluebubbles/app/layouts/conversation_view/widgets/media_picker/attachment_photo_card.dart';
 import 'package:bluebubbles/app/layouts/conversation_view/widgets/header/cupertino_header.dart';
 import 'package:bluebubbles/app/layouts/conversation_view/widgets/header/material_header.dart';
 import 'package:bluebubbles/app/layouts/conversation_view/widgets/shared_contact_banner.dart';
@@ -149,7 +150,8 @@ class ConversationViewState extends State<ConversationView> with ThemeHelpers<Co
                     height: bottomInset,
                     child: IgnorePointer(
                       child: ColoredBox(
-                        color: controller.showAttachmentPicker.value || controller.showGamePicker.value
+                        color: controller.showAttachmentPicker.value && !AttachmentPanel.isCard(controller) ||
+                                controller.showGamePicker.value
                             ? context.theme.colorScheme.surface
                             : Colors.transparent,
                       ),
