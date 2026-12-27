@@ -1,4 +1,5 @@
 import 'package:bluebubbles/app/layouts/conversation_view/widgets/media_picker/attachment_actions.dart';
+import 'package:bluebubbles/app/layouts/conversation_view/widgets/media_picker/attachment_menu.dart';
 import 'package:bluebubbles/app/layouts/conversation_view/widgets/media_picker/desktop_attachment_menu.dart';
 import 'package:bluebubbles/app/layouts/conversation_view/widgets/text_field/buttons/text_field_button.dart';
 import 'package:bluebubbles/app/layouts/conversation_view/widgets/text_field/buttons/text_field_button_drag.dart';
@@ -125,7 +126,8 @@ class TextFieldIconBar extends StatelessWidget {
               arrangeable: true,
               builder: (_, toggle) => button(toggle),
             )
-          : button(() {
+          // The menu grows out of the button, so it needs the button's own context
+          : Builder(builder: (context) => button(() {
               if (kIsWeb) {
                 showBBDialog(
                   context: context,
@@ -166,13 +168,21 @@ class TextFieldIconBar extends StatelessWidget {
                   ),
                 );
               } else {
-                if (!_showAttachmentPicker) {
-                  controller.focusNode.unfocus();
-                  controller.subjectFocusNode.unfocus();
+                void show(bool picker) {
+                  if (picker) {
+                    controller.focusNode.unfocus();
+                    controller.subjectFocusNode.unfocus();
+                  }
+                  controller.showAttachmentPicker.value = picker;
                 }
-                controller.showAttachmentPicker.value = !_showAttachmentPicker;
+
+                if (CurrentSkin.iOS) {
+                  showAttachmentMenu(context, controller, openPicker: () => show(true));
+                } else {
+                  show(!_showAttachmentPicker);
+                }
               }
-            }),
+            })),
     );
   }
 

@@ -7,6 +7,7 @@ import 'package:bluebubbles/app/layouts/conversation_view/widgets/message/intera
 import 'package:bluebubbles/app/components/custom/custom_bouncing_scroll_physics.dart';
 import 'package:bluebubbles/app/components/custom_text_editing_controllers.dart';
 import 'package:bluebubbles/app/layouts/conversation_view/dialogs/custom_mention_dialog.dart';
+import 'package:bluebubbles/app/layouts/conversation_view/widgets/media_picker/attachment_menu.dart';
 import 'package:bluebubbles/app/layouts/conversation_view/widgets/media_picker/desktop_attachment_menu.dart';
 import 'package:bluebubbles/app/layouts/conversation_view/widgets/media_picker/text_field_attachment_picker.dart';
 import 'package:bluebubbles/app/layouts/conversation_view/widgets/text_field/formatting_bar.dart';
@@ -593,8 +594,16 @@ class TextFieldComponentState extends State<TextFieldComponent> {
                 );
               }
               return button(() {
-                if (!_showAttachmentPickerLocal) FocusScope.of(context).unfocus();
-                setState(() => _showAttachmentPickerLocal = !_showAttachmentPickerLocal);
+                void show(bool picker) {
+                  if (picker) FocusScope.of(context).unfocus();
+                  setState(() => _showAttachmentPickerLocal = picker);
+                }
+
+                if (CurrentSkin.iOS && !kIsWeb) {
+                  showAttachmentMenu(context, controller!, openPicker: () => show(true));
+                } else {
+                  show(!_showAttachmentPickerLocal);
+                }
               });
             }),
           ),

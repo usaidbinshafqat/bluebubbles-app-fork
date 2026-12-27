@@ -27,14 +27,15 @@ import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:get/get.dart';
 import 'package:klipy_flutter/klipy_flutter.dart';
 import 'package:hand_signature/signature.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:permission_handler/permission_handler.dart';
 import 'package:universal_io/io.dart';
 
 /// The composer's "add something" actions, shared by the mobile attachment picker
-/// (`AttachmentPicker`) and the desktop `+` menu (`showDesktopAttachmentMenu`), so both offer
-/// the same features with the same rules.
+/// (`AttachmentPicker`), the iOS skin's `+` menu (`showAttachmentMenu`) and the desktop `+` menu
+/// (`showDesktopAttachmentMenu`), so all offer the same features with the same rules.
 ///
-/// Camera and the photo-library grid stay in the mobile picker: they need `image_picker`'s
-/// camera and `photo_manager`, which have no desktop implementation.
+/// Camera and gallery are only for mobile: `image_picker`'s camera has no desktop implementation.
 class AttachmentActions {
   AttachmentActions._();
 
@@ -64,6 +65,39 @@ class AttachmentActions {
       );
     }
   }
+
+  /// Takes a photo, or a [video], with the camera and adds it to the draft.
+  static Future<void> openCamera(ConversationViewController controller, {bool video = false}) async {
+    if (!(await Permission.camera.request()).isGranted) {
+      return showSnackbar("Error", "Camera access was denied!", type: SnackbarType.error);
+    }
+    if (video && !(await Permission.microphone.request()).isGranted) {
+      return showSnackbar("Error", "Microphone access was denied!", type: SnackbarType.error);
+    }
+
+    final file = video
+        ? await ImagePicker().pickVideo(source: ImageSource.camera)
+        : await ImagePicker().pickImage(source: ImageSource.camera);
+    if (file != null) await _addPicked(controller, file);
+  }
+
+  static Future<void> pickFromGallery(ConversationViewController controller) async {
+    for (final file in await ImagePicker().pickMultiImage()) {
+      if (await file.length() > _maxFileBytes) {
+        _tooLarge();
+      } else {
+        await _addPicked(controller, file);
+      }
+    }
+  }
+
+  static Future<void> _addPicked(ConversationViewController controller, XFile file) async =>
+      controller.pickedAttachments.add(PlatformFile(
+        path: file.path,
+        name: file.path.split('/').last,
+        size: await file.length(),
+        bytes: null, // Read when sending
+      ));
 
   /// [context] anchors anything that pops up, like the Genmoji popover.
   static Future<void> run(TextFieldButton button, BuildContext context, ConversationViewController controller) async =>
