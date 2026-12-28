@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:math';
+import 'dart:typed_data';
 
 import 'package:bluebubbles/app/layouts/conversation_view/widgets/media_picker/attachment_actions.dart';
 import 'package:bluebubbles/app/layouts/conversation_view/widgets/media_picker/poll_creator.dart';
@@ -8,12 +9,17 @@ import 'package:bluebubbles/services/services.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
+final Future<Map<String, Uint8List>> _appIcons =
+    MethodChannelSvc.actions.getAttachmentAppIcons().catchError((_) => <String, Uint8List>{});
+
 /// The iOS skin's `+` menu on mobile. Its corner goes on [context]'s bottom left.
 Future<void> showAttachmentMenu(
   BuildContext context,
   ConversationViewController controller,
   VoidCallback openPicker,
 ) async {
+  final icons = await _appIcons;
+  if (!context.mounted) return;
   final server = SettingsSvc.getServerDetails();
   PopupMenuItem<VoidCallback> row(String label, IconData icon, Color color, VoidCallback onTap) => PopupMenuItem(
         value: onTap,
@@ -21,7 +27,9 @@ Future<void> showAttachmentMenu(
         padding: const EdgeInsets.symmetric(horizontal: 36),
         child: Row(
           children: [
-            CircleAvatar(radius: 18.5, backgroundColor: color, child: Icon(icon, size: 21, color: Colors.white)),
+            icons.containsKey(label)
+                ? ClipOval(child: Image.memory(icons[label]!, width: 37))
+                : CircleAvatar(radius: 18.5, backgroundColor: color, child: Icon(icon, size: 21, color: Colors.white)),
             const SizedBox(width: 26),
             Text(label, style: context.theme.textTheme.bodyLarge!.copyWith(fontSize: 22)),
           ],

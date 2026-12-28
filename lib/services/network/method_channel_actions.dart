@@ -215,4 +215,8 @@ class MethodChannelActions {
       'mimeType': mimeType,
     });
   }
+
+  /// PNGs of the phone's own app icons, by attachment menu row
+  Future<Map<String, Uint8List>> getAttachmentAppIcons() async =>
+      Map<String, Uint8List>.from(await service.invokeMethod('get-attachment-app-icons') ?? {});
 }

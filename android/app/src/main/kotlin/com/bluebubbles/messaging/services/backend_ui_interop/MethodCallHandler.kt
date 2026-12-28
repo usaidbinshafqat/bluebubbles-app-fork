@@ -18,6 +18,7 @@ import com.bluebubbles.messaging.services.notifications.NotificationListenerPerm
 import com.bluebubbles.messaging.services.notifications.StartNotificationListenerHandler
 import com.bluebubbles.messaging.services.notifications.UnifiedPushHandler
 import com.bluebubbles.messaging.services.system.AndroidIdHandler
+import com.bluebubbles.messaging.services.system.AttachmentAppIconsHandler
 import com.bluebubbles.messaging.services.system.BrowserLaunchRequestHandler
 import com.bluebubbles.messaging.services.system.ClipboardHtmlHandler
 import com.bluebubbles.messaging.services.system.CheckChromeOsHandler
@@ -138,6 +139,7 @@ class MethodCallHandler {
             DeleteNotificationHandler.tag -> DeleteNotificationHandler().handleMethodCall(call, result, context)
             StartForegroundServiceHandler.tag -> StartForegroundServiceHandler().handleMethodCall(call, result, context)
             StopForegroundServiceHandler.tag -> StopForegroundServiceHandler().handleMethodCall(call, result, context)
+            AttachmentAppIconsHandler.tag -> AttachmentAppIconsHandler().handleMethodCall(call, result, context)
             TrimMemoryHandler.tag -> TrimMemoryHandler().handleMethodCall(call, result, context)
             MemoryStatsHandler.tag -> MemoryStatsHandler().handleMethodCall(call, result, context)
             else -> {
