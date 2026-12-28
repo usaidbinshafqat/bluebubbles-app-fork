@@ -52,9 +52,6 @@ class _AttachmentPickerState extends State<AttachmentPicker> with ThemeHelpers {
   @override
   void initState() {
     super.initState();
-    // Every opening starts on photos.
-    controller.showGenmojiLibrary.value = false;
-    controller.showStickerLibrary.value = false;
     _genmojiWorker = ever<bool>(controller.showGenmojiLibrary, (_) {
       if (mounted) setState(() {});
     });
@@ -68,6 +65,9 @@ class _AttachmentPickerState extends State<AttachmentPicker> with ThemeHelpers {
   void dispose() {
     _genmojiWorker.dispose();
     _stickerWorker.dispose();
+    // The next opening starts on photos.
+    controller.showGenmojiLibrary.value = false;
+    controller.showStickerLibrary.value = false;
     super.dispose();
   }
 
@@ -163,11 +163,12 @@ class _AttachmentPickerState extends State<AttachmentPicker> with ThemeHelpers {
                     physics: ThemeSwitcher.getScrollPhysics(),
                     scrollDirection: Axis.horizontal,
                     slivers: <Widget>[
-                      // Quick action list
-                      SliverPadding(
-                        padding: const EdgeInsets.only(bottom: 5),
-                        sliver: _buildActionList(),
-                      ),
+                      // Quick action list. On iOS these are in the `+` menu
+                      if (!iOS)
+                        SliverPadding(
+                          padding: const EdgeInsets.only(bottom: 5),
+                          sliver: _buildActionList(),
+                        ),
                       // Image grid
                       const SliverPadding(padding: EdgeInsets.only(left: 5, right: 5)),
                       // Image grid

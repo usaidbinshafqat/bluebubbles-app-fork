@@ -7,6 +7,7 @@ UI for selecting media files to attach before sending a message.
 | File | Purpose |
 |------|---------|
 | `text_field_attachment_picker.dart` | Bottom-sheet picker that browses the photo library and recent files; tapping an item adds it to the composer draft |
+| `attachment_menu.dart` | `showAttachmentMenu`: the mobile `+` menu on the iOS skin. The picker has no action column there |
 | `attachment_picker_file.dart` | Renders a single file/photo thumbnail item inside the picker |
 | `attachment_actions.dart` | `AttachmentActions` — the shared "add something" handlers (Files, Handwritten, Schedule, Location, Genmoji attach/create/delete, sticker add (`pickAndAddSticker`) and remove (`confirmRemoveSticker`)). Removing a Genmoji or a sticker from the Mac needs the Private API, so both are offered only when `canRemoveFromLibrary`, and both ask through one confirm dialog. Both the mobile picker and the desktop `+` menu call these, and `run()` dispatches a `TextFieldButton` for the row and menu; add new actions here, not in either UI |
 | `desktop_attachment_menu.dart` | `DesktopAttachmentMenu` — desktop's `+` button is a `MenuAnchor` popup (opens upward, scrolls when short) listing every supported `TextFieldButton` not already in the composer row. With `arrangeable` (the composer, not the chat creator), items hold-drag out onto the row and a row button dropped on `+` moves into the menu; see `TextFieldButtonDrag`. Desktop has no attachment sheet |

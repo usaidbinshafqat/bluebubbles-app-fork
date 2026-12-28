@@ -1,4 +1,5 @@
 import 'package:bluebubbles/app/layouts/conversation_view/widgets/media_picker/attachment_actions.dart';
+import 'package:bluebubbles/app/layouts/conversation_view/widgets/media_picker/attachment_menu.dart';
 import 'package:bluebubbles/app/layouts/conversation_view/widgets/media_picker/desktop_attachment_menu.dart';
 import 'package:bluebubbles/app/layouts/conversation_view/widgets/text_field/buttons/text_field_button.dart';
 import 'package:bluebubbles/app/layouts/conversation_view/widgets/text_field/buttons/text_field_button_drag.dart';
@@ -166,11 +167,16 @@ class TextFieldIconBar extends StatelessWidget {
                   ),
                 );
               } else {
-                if (!_showAttachmentPicker) {
-                  controller.focusNode.unfocus();
-                  controller.subjectFocusNode.unfocus();
+                void toggle() {
+                  if (!_showAttachmentPicker) {
+                    controller.focusNode.unfocus();
+                    controller.subjectFocusNode.unfocus();
+                  }
+                  controller.showAttachmentPicker.value = !_showAttachmentPicker;
                 }
-                controller.showAttachmentPicker.value = !_showAttachmentPicker;
+
+                if (!CurrentSkin.iOS || _showAttachmentPicker) return toggle();
+                showAttachmentMenu(context, controller, toggle);
               }
             }),
     );
