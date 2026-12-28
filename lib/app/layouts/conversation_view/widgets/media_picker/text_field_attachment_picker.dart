@@ -131,8 +131,24 @@ class _AttachmentPickerState extends State<AttachmentPicker> with ThemeHelpers {
     }
   }
 
+  /// The iOS skin's photos are a card with a grid that scrolls down, as in Messages
+  bool get _isCard => iOS && !_showGenmoji && !_showStickers;
+
+  Widget _buildCard() => Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 9),
+        child: ClipRSuperellipse(
+          borderRadius: BorderRadius.circular(36),
+          child: Container(
+            height: 340,
+            color: context.theme.colorScheme.surfaceContainerHighest,
+            child: CustomScrollView(slivers: [_buildImageGrid()]),
+          ),
+        ),
+      );
+
   @override
   Widget build(BuildContext context) {
+    if (_isCard) return _buildCard();
     return Container(
       color: context.theme.colorScheme.surface,
       child: SizedBox(
@@ -409,10 +425,10 @@ class _AttachmentPickerState extends State<AttachmentPicker> with ThemeHelpers {
     }
 
     return SliverGrid(
-      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 2,
-        crossAxisSpacing: 10,
-        mainAxisSpacing: 10,
+      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: iOS ? 3 : 2,
+        crossAxisSpacing: iOS ? 2 : 10,
+        mainAxisSpacing: iOS ? 2 : 10,
       ),
       delegate: SliverChildBuilderDelegate(
         (context, index) {

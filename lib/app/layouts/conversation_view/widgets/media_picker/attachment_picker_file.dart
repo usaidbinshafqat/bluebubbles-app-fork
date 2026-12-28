@@ -100,11 +100,11 @@ class _AttachmentPickerFileState extends State<AttachmentPickerFile> with ThemeH
         duration: const Duration(milliseconds: 250),
         margin: EdgeInsets.all(containsThis ? 10 : 0),
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.circular(iOS ? 0 : 10),
         ),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.circular(iOS ? 0 : 10),
           onTap: widget.onTap,
           child: Stack(
             alignment: Alignment.center,
