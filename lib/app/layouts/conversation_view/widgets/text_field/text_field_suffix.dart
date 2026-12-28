@@ -164,6 +164,19 @@ class _TextFieldSuffixState extends State<TextFieldSuffix> with ThemeHelpers {
   }
 }
 
+/// Starts recording on mobile. The recording button in the text box stops it.
+Future<void> startVoiceMessage(ConversationViewController controller, RecorderController recorder) async {
+  controller.showRecording.value = true;
+  try {
+    await recorder.record(recorderSettings: const RecorderSettings(sampleRate: 44100, bitRate: 320000));
+    if (recorder.isRecording) return;
+  } catch (e, stack) {
+    Logger.error("Error starting recording", error: e, trace: stack);
+  }
+  controller.showRecording.value = false;
+  showSnackbar("Error", "Failed to start recording. Please check microphone permissions.", type: SnackbarType.error);
+}
+
 /// Extracted recording button to reduce Obx rebuild scope and prevent
 /// unnecessary rebuilds of the complex recording UI
 class _RecordingButton extends StatelessWidget {
@@ -254,26 +267,7 @@ class _RecordingButton extends StatelessWidget {
               }
               return;
             }
-            try {
-              await recorderController!.record(
-                recorderSettings: const RecorderSettings(
-                  sampleRate: 44100,
-                  bitRate: 320000,
-                ),
-              );
-              // If the recorder still isn't in a recording state after the call,
-              // treat it as a failure and reset the UI.
-              if (!recorderController!.isRecording) {
-                controller!.showRecording.value = false;
-                showSnackbar("Error", "Failed to start recording. Please check microphone permissions.",
-                    type: SnackbarType.error);
-              }
-            } catch (e, stack) {
-              controller!.showRecording.value = false;
-              showSnackbar("Error", "Failed to start recording. Please check microphone permissions.",
-                  type: SnackbarType.error);
-              Logger.error("Error starting recording", error: e, trace: stack);
-            }
+            await startVoiceMessage(controller!, recorderController!);
           } else {
             // Stop recording and show dialog
             late final String? path;

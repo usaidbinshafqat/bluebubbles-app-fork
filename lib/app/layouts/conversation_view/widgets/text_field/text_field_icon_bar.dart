@@ -3,6 +3,7 @@ import 'package:bluebubbles/app/layouts/conversation_view/widgets/media_picker/a
 import 'package:bluebubbles/app/layouts/conversation_view/widgets/media_picker/desktop_attachment_menu.dart';
 import 'package:bluebubbles/app/layouts/conversation_view/widgets/text_field/buttons/text_field_button.dart';
 import 'package:bluebubbles/app/layouts/conversation_view/widgets/text_field/buttons/text_field_button_drag.dart';
+import 'package:bluebubbles/app/layouts/conversation_view/widgets/text_field/conversation_text_field.dart';
 import 'package:bluebubbles/app/layouts/conversation_view/widgets/text_field/conversation_text_field_local_controller.dart';
 import 'package:bluebubbles/database/models.dart';
 import 'package:bluebubbles/helpers/helpers.dart';
@@ -176,7 +177,8 @@ class TextFieldIconBar extends StatelessWidget {
                 }
 
                 if (!CurrentSkin.iOS || _showAttachmentPicker) return toggle();
-                showAttachmentMenu(context, controller, toggle);
+                showAttachmentMenu(context, controller, toggle,
+                    recorder: ConversationTextField.of(context)?.recorderController);
               }
             }),
     );

@@ -1,9 +1,11 @@
 import 'dart:async';
 import 'dart:math';
 
+import 'package:audio_waveforms/audio_waveforms.dart';
 import 'package:bluebubbles/app/layouts/conversation_view/widgets/media_picker/attachment_actions.dart';
 import 'package:bluebubbles/app/layouts/conversation_view/widgets/media_picker/poll_creator.dart';
 import 'package:bluebubbles/app/layouts/conversation_view/widgets/message/interactive/open_pigeon_view.dart';
+import 'package:bluebubbles/app/layouts/conversation_view/widgets/text_field/text_field_suffix.dart';
 import 'package:bluebubbles/services/services.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -12,9 +14,14 @@ import 'package:get/get.dart';
 Future<void> showAttachmentMenu(
   BuildContext context,
   ConversationViewController controller,
-  VoidCallback openPicker,
-) async {
+  VoidCallback openPicker, {
+  RecorderController? recorder,
+}) async {
   final server = SettingsSvc.getServerDetails();
+  final isDraftEmpty = controller.textController.text.isEmpty &&
+      controller.subjectTextController.text.isEmpty &&
+      controller.pickedAttachments.isEmpty &&
+      controller.pendingGame.value == null;
   PopupMenuItem<VoidCallback> row(String label, IconData icon, Color color, VoidCallback onTap) => PopupMenuItem(
         value: onTap,
         height: 66,
@@ -47,6 +54,9 @@ Future<void> showAttachmentMenu(
         unawaited(GenmojiLibrarySvc.sync());
         openPicker();
       }),
+    // As for the recording button, only while there is nothing to send
+    if (recorder != null && isDraftEmpty)
+      row("Audio", Icons.graphic_eq_rounded, const Color(0xFFFF453A), () => startVoiceMessage(controller, recorder)),
     row("Location", Icons.near_me_rounded, const Color(0xFF30B0C7), () => AttachmentActions.shareLocation(controller)),
     row("Send Later", Icons.schedule_send_rounded, const Color(0xFF007AFF),
         () => AttachmentActions.schedule(context, controller)),
