@@ -29,6 +29,7 @@ import 'package:klipy_flutter/klipy_flutter.dart';
 import 'package:hand_signature/signature.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:permission_handler/permission_handler.dart';
+import 'package:photo_manager/photo_manager.dart';
 import 'package:universal_io/io.dart';
 
 /// The composer's "add something" actions, shared by the mobile attachment picker
@@ -71,6 +72,37 @@ class AttachmentActions {
     final size = await File(path).length();
     if (size > _maxFileBytes) return _tooLarge();
     controller.pickedAttachments.add(PlatformFile(path: path, name: path.split('/').last, size: size, bytes: null));
+  }
+
+  /// Opens the phone's camera app and adds what it saves to the draft. Android's own way to ask for a photo only gives
+  /// one, without the app's modes.
+  static Future<void> openCameraApp(ConversationViewController controller) async {
+    final access = await PhotoManager.requestPermissionExtend();
+    final since = DateTime.now();
+    if (!access.isAuth || !await MethodChannelSvc.actions.openCamera()) return openCamera(controller);
+    late final AppLifecycleListener listener;
+    listener = AppLifecycleListener(onResume: () {
+      listener.dispose();
+      unawaited(_addTakenSince(since, controller));
+    });
+  }
+
+  static Future<void> _addTakenSince(DateTime since, ConversationViewController controller) async {
+    final filter = FilterOptionGroup(createTimeCond: DateTimeCond(min: since, max: DateTime(3000)));
+    final seen = <String>{};
+    // The camera can still be saving when the user comes back. Android 9 and older give no relativePath
+    for (final wait in const [0, 1, 2, 4, 8]) {
+      await Future.delayed(Duration(seconds: wait));
+      if (controller.isClosed) return;
+      final albums = await PhotoManager.getAssetPathList(onlyAll: true, filterOption: filter);
+      final taken = await albums.firstOrNull?.getAssetListRange(start: 0, end: 20) ?? [];
+      for (final asset in taken) {
+        final fromCamera = asset.relativePath?.startsWith("DCIM/Camera") ?? true;
+        if (!fromCamera || !seen.add(asset.id)) continue;
+        final file = await asset.file;
+        if (file != null) await addPath(controller, file.path);
+      }
+    }
   }
 
   static Future<void> openCamera(ConversationViewController controller, {bool video = false}) async {

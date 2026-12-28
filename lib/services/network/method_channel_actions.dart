@@ -215,4 +215,6 @@ class MethodChannelActions {
       'mimeType': mimeType,
     });
   }
+
+  Future<bool> openCamera() async => await service.invokeMethod('open-camera') == true;
 }

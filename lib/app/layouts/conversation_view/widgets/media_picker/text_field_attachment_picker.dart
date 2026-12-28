@@ -248,9 +248,9 @@ class _AttachmentPickerState extends State<AttachmentPicker> with ThemeHelpers {
             children: [
               _QuickActionItem(
                 icon: Icons.camera_alt_rounded,
-                label: 'Photo',
+                label: 'Camera',
                 color: const Color(0xFF34C759),
-                onTap: () => AttachmentActions.openCamera(controller),
+                onTap: () => AttachmentActions.openCameraApp(controller),
               ),
               _QuickActionItem(
                 icon: Icons.videocam_rounded,

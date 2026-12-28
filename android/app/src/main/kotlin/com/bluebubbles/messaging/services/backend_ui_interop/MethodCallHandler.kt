@@ -24,6 +24,7 @@ import com.bluebubbles.messaging.services.system.CheckChromeOsHandler
 import com.bluebubbles.messaging.services.system.FlushPreferencesHandler
 import com.bluebubbles.messaging.services.system.NewContactFormRequestHandler
 import com.bluebubbles.messaging.services.system.OpenCalendarRequestHandler
+import com.bluebubbles.messaging.services.system.OpenCameraHandler
 import com.bluebubbles.messaging.services.system.OpenConversationNotificationSettingsHandler
 import com.bluebubbles.messaging.services.system.OpenExistingContactRequestHandler
 import com.bluebubbles.messaging.services.system.PushShareTargetsHandler
@@ -138,6 +139,7 @@ class MethodCallHandler {
             DeleteNotificationHandler.tag -> DeleteNotificationHandler().handleMethodCall(call, result, context)
             StartForegroundServiceHandler.tag -> StartForegroundServiceHandler().handleMethodCall(call, result, context)
             StopForegroundServiceHandler.tag -> StopForegroundServiceHandler().handleMethodCall(call, result, context)
+            OpenCameraHandler.tag -> OpenCameraHandler().handleMethodCall(call, result, context)
             TrimMemoryHandler.tag -> TrimMemoryHandler().handleMethodCall(call, result, context)
             MemoryStatsHandler.tag -> MemoryStatsHandler().handleMethodCall(call, result, context)
             else -> {
