@@ -611,7 +611,10 @@ class TextFieldComponentState extends State<TextFieldComponent> {
           curve: Curves.easeIn,
           alignment: Alignment.bottomCenter,
           child: _showAttachmentPickerLocal
-              ? AttachmentPicker(controller: controller!)
+              ? AttachmentPicker(
+                  controller: controller!,
+                  onClose: () => setState(() => _showAttachmentPickerLocal = false),
+                )
               : SizedBox(width: NavigationSvc.width(context)),
         ),
       ],

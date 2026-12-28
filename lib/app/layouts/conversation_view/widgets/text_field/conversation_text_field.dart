@@ -506,6 +506,7 @@ class ConversationTextFieldState extends CustomState<ConversationTextField, void
                                     const SizedBox(height: 8),
                                     AttachmentPicker(
                                       controller: controller,
+                                      onClose: () => controller.showAttachmentPicker.value = false,
                                     ),
                                   ],
                                 ),

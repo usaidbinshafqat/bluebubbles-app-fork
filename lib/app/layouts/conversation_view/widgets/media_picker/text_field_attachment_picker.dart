@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math';
 
 import 'package:bluebubbles/utils/logger/logger.dart';
 import 'package:bluebubbles/helpers/helpers.dart';
@@ -26,9 +27,11 @@ class AttachmentPicker extends StatefulWidget {
   const AttachmentPicker({
     super.key,
     required this.controller,
+    required this.onClose,
   });
 
   final ConversationViewController controller;
+  final VoidCallback onClose;
 
   @override
   State<AttachmentPicker> createState() => _AttachmentPickerState();
@@ -134,14 +137,52 @@ class _AttachmentPickerState extends State<AttachmentPicker> with ThemeHelpers {
   /// The iOS skin's photos are a card with a grid that scrolls down, as in Messages
   bool get _isCard => iOS && !_showGenmoji && !_showStickers;
 
+  static const double _restingHeight = 340;
+  double _cardHeight = _restingHeight;
+  bool _dragging = false;
+  double get _tallest => max(_restingHeight, MediaQuery.sizeOf(context).height * 0.5);
+
+  void _onDragEnd(DragEndDetails details) {
+    // Where it would come to rest, so that a flick counts too
+    final height = _cardHeight - details.velocity.pixelsPerSecond.dy / 5;
+    if (height < _restingHeight * 0.6) return widget.onClose();
+    setState(() {
+      _dragging = false;
+      _cardHeight = height > (_restingHeight + _tallest) / 2 ? _tallest : _restingHeight;
+    });
+  }
+
+  Widget _buildDragHandle() => GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onVerticalDragUpdate: (details) => setState(() {
+          _dragging = true;
+          _cardHeight = clampDouble(_cardHeight - details.delta.dy, 0, _tallest);
+        }),
+        onVerticalDragEnd: _onDragEnd,
+        child: Container(
+          width: 38,
+          height: 5,
+          margin: const EdgeInsets.symmetric(vertical: 10, horizontal: 60),
+          decoration: BoxDecoration(color: Colors.white70, borderRadius: BorderRadius.circular(3)),
+        ),
+      );
+
   Widget _buildCard() => Padding(
         padding: const EdgeInsets.symmetric(horizontal: 9),
         child: ClipRSuperellipse(
           borderRadius: BorderRadius.circular(36),
-          child: Container(
-            height: 340,
+          child: AnimatedContainer(
+            duration: Duration(milliseconds: _dragging ? 0 : 250),
+            curve: Curves.easeOutCubic,
+            height: _cardHeight,
             color: context.theme.colorScheme.surfaceContainerHighest,
-            child: CustomScrollView(slivers: [_buildImageGrid()]),
+            child: Stack(
+              alignment: Alignment.topCenter,
+              children: [
+                CustomScrollView(slivers: [_buildImageGrid()]),
+                _buildDragHandle(),
+              ],
+            ),
           ),
         ),
       );
